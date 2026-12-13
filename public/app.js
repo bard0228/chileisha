@@ -227,10 +227,13 @@
   const nm = (r) =>
     `<div class="nm"><span class="food-name">${esc(r[2])}</span>${r[3] ? '<span class="food-grams muted">' + r[3] + 'g</span>' : ''}</div>`;
 
+  const imgSrc = (k) =>
+    /^[\w-]{20,}$/.test(k) ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(k)}&sz=w800` : `/thumbs/${encodeURIComponent(k)}`;
+
   const ph = (ks) =>
     ks.length
       ? `<div class="ph">${ks
-          .map((k) => `<img src="/thumbs/${encodeURIComponent(k)}" data-k="${esc(k)}" alt="${esc(k)}" loading="eager">`)
+          .map((k) => `<img src="${imgSrc(k)}" data-k="${esc(k)}" alt="${esc(k)}" loading="eager" referrerpolicy="no-referrer">`)
           .join('')}</div>`
       : '';
 
@@ -636,15 +639,22 @@
       }
 
       let addedCount = 0;
+      let photoUpd = 0;
       liveRows.forEach((lr) => {
         if (!lr || lr.length < 9) return;
         const d = parseRowDate(lr[0]);
         if (!d) return;
         const m = String(lr[1]).trim();
         const fName = String(lr[2]).trim();
-        const exists = R.some((r) => r[0] === d && r[1] === m && r[2] === fName);
-        if (!exists) {
-          const newRow = [d, m, fName, +lr[3] || 0, +lr[4] || 0, +lr[5] || 0, +lr[6] || 0, +lr[7] || 0, +lr[8] || 0, []];
+        const livePh = String(lr[10] || '').split(',').map((s) => s.trim()).filter(Boolean);
+        const ex = R.find((r) => r[0] === d && r[1] === m && r[2] === fName);
+        if (ex) {
+          if (livePh.length && !(ex[9] && ex[9].length)) {
+            ex[9] = livePh;
+            photoUpd++;
+          }
+        } else {
+          const newRow = [d, m, fName, +lr[3] || 0, +lr[4] || 0, +lr[5] || 0, +lr[6] || 0, +lr[7] || 0, +lr[8] || 0, livePh];
           R.push(newRow);
           addedCount++;
           const t = (DAY[d] ??= { kcal: 0, carb: 0, protein: 0, fat: 0, sodium: 0 });
@@ -652,7 +662,7 @@
         }
       });
 
-      if (addedCount > 0 || removedCount > 0) {
+      if (addedCount > 0 || removedCount > 0 || photoUpd > 0) {
         R.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
         const maxD = R.length ? R[R.length - 1][0] : TODAY;
         if (maxD > TODAY) {
@@ -668,7 +678,9 @@
             ? `+${addedCount}/-${removedCount}`
             : addedCount > 0
               ? `+${addedCount} 筆`
-              : `-${removedCount} 筆`;
+              : removedCount > 0
+                ? `-${removedCount} 筆`
+                : '照片已更新';
         if (txt) txt.textContent = summaryLabel;
         if (!silent) LiquidGlass.toast(`已同步 ${summaryLabel}`);
       } else {
