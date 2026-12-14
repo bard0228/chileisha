@@ -1,0 +1,23 @@
+# Code Graph Map — chileisha
+
+> 更新時間：2026-12-14 10:11:20 (Asia/Taipei) ｜ 檔案：30 ｜ 依賴邊：40 ｜ 模組群：4
+
+## God Nodes（核心樞紐檔 Top 10）
+| 檔案 | 被依賴數 | 依賴數 | 行數 |
+| :--- | :-: | :-: | :-: |
+| `android/app/src/main/java/com/chileisha/diet/data/Models.kt` | 7 | 0 | 185 |
+| `android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt` | 4 | 4 | 38 |
+| `android/app/src/main/java/com/chileisha/diet/data/HistoryCacheRepository.kt` | 4 | 0 | 123 |
+| `android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt` | 3 | 7 | 262 |
+| `android/app/src/main/java/com/chileisha/diet/service/NotificationHelper.kt` | 3 | 2 | 134 |
+| `android/app/src/main/java/com/chileisha/diet/network/GeminiClient.kt` | 3 | 1 | 277 |
+| `android/app/src/main/java/com/chileisha/diet/util/ImageCompressor.kt` | 3 | 0 | 85 |
+| `android/app/src/main/java/com/chileisha/diet/ui/QuickCaptureActivity.kt` | 2 | 6 | 717 |
+| `android/app/src/main/java/com/chileisha/diet/network/GasClient.kt` | 2 | 1 | 158 |
+| `android/app/src/main/java/com/chileisha/diet/ui/theme/LiquidGlassTheme.kt` | 2 | 0 | 265 |
+
+## 模組群分布
+- **`(root)`**：1 檔
+- **`android`**：20 檔
+- **`public`**：4 檔
+- **`tests`**：5 檔

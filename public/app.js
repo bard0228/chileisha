@@ -228,7 +228,7 @@
     `<div class="nm"><span class="food-name">${esc(r[2])}</span>${r[3] ? '<span class="food-grams muted">' + r[3] + 'g</span>' : ''}</div>`;
 
   const imgSrc = (k) =>
-    /^[\w-]{20,}$/.test(k) ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(k)}&sz=w800` : `/thumbs/${encodeURIComponent(k)}`;
+    /^[\w-]{20,}$/.test(k) ? `https://lh3.googleusercontent.com/d/${encodeURIComponent(k)}=w800` : `/thumbs/${encodeURIComponent(k)}`;
 
   const ph = (ks) =>
     ks.length
@@ -583,6 +583,83 @@
     return s;
   }
 
+  const LIVE_CACHE_KEY = 'chileisha_live_cache_v1';
+
+  function applyLiveRows(liveRows) {
+    if (!Array.isArray(liveRows)) return { addedCount: 0, removedCount: 0, photoUpd: 0 };
+
+    const liveDates = new Set();
+    const liveKeys = new Set();
+    liveRows.forEach((lr) => {
+      if (!lr || lr.length < 9) return;
+      const d = parseRowDate(lr[0]);
+      if (!d) return;
+      const m = String(lr[1]).trim();
+      const fName = String(lr[2]).trim();
+      liveDates.add(d);
+      liveKeys.add(`${d}__${m}__${fName}`);
+    });
+
+    let removedCount = 0;
+    for (let i = R.length - 1; i >= 0; i--) {
+      const r = R[i];
+      if (liveDates.has(r[0])) {
+        const key = `${r[0]}__${r[1]}__${r[2]}`;
+        if (!liveKeys.has(key)) {
+          const t = DAY[r[0]];
+          if (t) {
+            for (const k in IX) t[k] = Math.max(0, t[k] - (+r[IX[k]] || 0));
+          }
+          R.splice(i, 1);
+          removedCount++;
+        }
+      }
+    }
+
+    let addedCount = 0;
+    let photoUpd = 0;
+    liveRows.forEach((lr) => {
+      if (!lr || lr.length < 9) return;
+      const d = parseRowDate(lr[0]);
+      if (!d) return;
+      const m = String(lr[1]).trim();
+      const fName = String(lr[2]).trim();
+      const livePh = String(lr[10] || '').split(',').map((s) => s.trim()).filter(Boolean);
+      const ex = R.find((r) => r[0] === d && r[1] === m && r[2] === fName);
+      if (ex) {
+        if (livePh.length && !(ex[9] && ex[9].length)) {
+          ex[9] = livePh;
+          photoUpd++;
+        }
+      } else {
+        const newRow = [d, m, fName, +lr[3] || 0, +lr[4] || 0, +lr[5] || 0, +lr[6] || 0, +lr[7] || 0, +lr[8] || 0, livePh];
+        R.push(newRow);
+        addedCount++;
+        const t = (DAY[d] ??= { kcal: 0, carb: 0, protein: 0, fat: 0, sodium: 0 });
+        for (const k in IX) t[k] += +newRow[IX[k]] || 0;
+      }
+    });
+
+    if (addedCount > 0 || removedCount > 0 || photoUpd > 0) {
+      R.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+      const maxD = R.length ? R[R.length - 1][0] : TODAY;
+      if (maxD > TODAY) {
+        TODAY = maxD;
+        activeDate = maxD;
+      }
+      cal();
+      renderProgress(activeDate);
+      renderT7();
+      search();
+    }
+    return { addedCount, removedCount, photoUpd };
+  }
+
+  try {
+    const cachedRaw = localStorage.getItem(LIVE_CACHE_KEY);
+    if (cachedRaw) applyLiveRows(JSON.parse(cachedRaw));
+  } catch (_e) {}
+
   async function performLiveSync(silent = false) {
     if (!liveApiUrl) {
       if (!silent) {
@@ -605,74 +682,20 @@
     if (txt) txt.textContent = '同步中';
 
     try {
-      const res = await fetch(liveApiUrl, { cache: 'no-cache' });
+      const sep = liveApiUrl.includes('?') ? '&' : '?';
+      const sinceDate = R.length ? R[Math.max(0, R.length - 80)][0] : '';
+      const fetchUrl = sinceDate ? `${liveApiUrl}${sep}since=${encodeURIComponent(sinceDate)}` : liveApiUrl;
+      const res = await fetch(fetchUrl, { cache: 'no-cache' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const liveRows = await res.json();
       if (!Array.isArray(liveRows)) return;
 
-      const liveDates = new Set();
-      const liveKeys = new Set();
-      liveRows.forEach((lr) => {
-        if (!lr || lr.length < 9) return;
-        const d = parseRowDate(lr[0]);
-        if (!d) return;
-        const m = String(lr[1]).trim();
-        const fName = String(lr[2]).trim();
-        liveDates.add(d);
-        liveKeys.add(`${d}__${m}__${fName}`);
-      });
+      try {
+        localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(liveRows));
+      } catch (_e) {}
 
-      let removedCount = 0;
-      for (let i = R.length - 1; i >= 0; i--) {
-        const r = R[i];
-        if (liveDates.has(r[0])) {
-          const key = `${r[0]}__${r[1]}__${r[2]}`;
-          if (!liveKeys.has(key)) {
-            const t = DAY[r[0]];
-            if (t) {
-              for (const k in IX) t[k] = Math.max(0, t[k] - (+r[IX[k]] || 0));
-            }
-            R.splice(i, 1);
-            removedCount++;
-          }
-        }
-      }
-
-      let addedCount = 0;
-      let photoUpd = 0;
-      liveRows.forEach((lr) => {
-        if (!lr || lr.length < 9) return;
-        const d = parseRowDate(lr[0]);
-        if (!d) return;
-        const m = String(lr[1]).trim();
-        const fName = String(lr[2]).trim();
-        const livePh = String(lr[10] || '').split(',').map((s) => s.trim()).filter(Boolean);
-        const ex = R.find((r) => r[0] === d && r[1] === m && r[2] === fName);
-        if (ex) {
-          if (livePh.length && !(ex[9] && ex[9].length)) {
-            ex[9] = livePh;
-            photoUpd++;
-          }
-        } else {
-          const newRow = [d, m, fName, +lr[3] || 0, +lr[4] || 0, +lr[5] || 0, +lr[6] || 0, +lr[7] || 0, +lr[8] || 0, livePh];
-          R.push(newRow);
-          addedCount++;
-          const t = (DAY[d] ??= { kcal: 0, carb: 0, protein: 0, fat: 0, sodium: 0 });
-          for (const k in IX) t[k] += +newRow[IX[k]] || 0;
-        }
-      });
-
+      const { addedCount, removedCount, photoUpd } = applyLiveRows(liveRows);
       if (addedCount > 0 || removedCount > 0 || photoUpd > 0) {
-        R.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-        const maxD = R.length ? R[R.length - 1][0] : TODAY;
-        if (maxD > TODAY) {
-          TODAY = maxD;
-          activeDate = maxD;
-        }
-        cal();
-        renderProgress(activeDate);
-        renderT7();
-        search();
         const summaryLabel =
           addedCount > 0 && removedCount > 0
             ? `+${addedCount}/-${removedCount}`

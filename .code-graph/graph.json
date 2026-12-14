@@ -1,0 +1,769 @@
+{
+  "generated_at": "2026-12-14 10:11:20 (Asia/Taipei)",
+  "root": "chileisha",
+  "stats": {
+    "files": 30,
+    "edges": 40,
+    "communities": 4
+  },
+  "god_nodes": [
+    {
+      "file": "android/app/src/main/java/com/chileisha/diet/data/Models.kt",
+      "in_degree": 7,
+      "out_degree": 0,
+      "lines": 185
+    },
+    {
+      "file": "android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt",
+      "in_degree": 4,
+      "out_degree": 4,
+      "lines": 38
+    },
+    {
+      "file": "android/app/src/main/java/com/chileisha/diet/data/HistoryCacheRepository.kt",
+      "in_degree": 4,
+      "out_degree": 0,
+      "lines": 123
+    },
+    {
+      "file": "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt",
+      "in_degree": 3,
+      "out_degree": 7,
+      "lines": 262
+    },
+    {
+      "file": "android/app/src/main/java/com/chileisha/diet/service/NotificationHelper.kt",
+      "in_degree": 3,
+      "out_degree": 2,
+      "lines": 134
+    },
+    {
+      "file": "android/app/src/main/java/com/chileisha/diet/network/GeminiClient.kt",
+      "in_degree": 3,
+      "out_degree": 1,
+      "lines": 277
+    },
+    {
+      "file": "android/app/src/main/java/com/chileisha/diet/util/ImageCompressor.kt",
+      "in_degree": 3,
+      "out_degree": 0,
+      "lines": 85
+    },
+    {
+      "file": "android/app/src/main/java/com/chileisha/diet/ui/QuickCaptureActivity.kt",
+      "in_degree": 2,
+      "out_degree": 6,
+      "lines": 717
+    },
+    {
+      "file": "android/app/src/main/java/com/chileisha/diet/network/GasClient.kt",
+      "in_degree": 2,
+      "out_degree": 1,
+      "lines": 158
+    },
+    {
+      "file": "android/app/src/main/java/com/chileisha/diet/ui/theme/LiquidGlassTheme.kt",
+      "in_degree": 2,
+      "out_degree": 0,
+      "lines": 265
+    }
+  ],
+  "communities": {
+    "(root)": [
+      "build.py"
+    ],
+    "android": [
+      "android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt",
+      "android/app/src/main/java/com/chileisha/diet/data/HistoryCacheRepository.kt",
+      "android/app/src/main/java/com/chileisha/diet/data/KeystoreCrypto.kt",
+      "android/app/src/main/java/com/chileisha/diet/data/Models.kt",
+      "android/app/src/main/java/com/chileisha/diet/data/PendingQueueRepository.kt",
+      "android/app/src/main/java/com/chileisha/diet/data/SettingsRepository.kt",
+      "android/app/src/main/java/com/chileisha/diet/network/GasClient.kt",
+      "android/app/src/main/java/com/chileisha/diet/network/GeminiClient.kt",
+      "android/app/src/main/java/com/chileisha/diet/service/BootCompletedReceiver.kt",
+      "android/app/src/main/java/com/chileisha/diet/service/NotificationHelper.kt",
+      "android/app/src/main/java/com/chileisha/diet/service/QuickCaptureTileService.kt",
+      "android/app/src/main/java/com/chileisha/diet/ui/MainActivity.kt",
+      "android/app/src/main/java/com/chileisha/diet/ui/QuickCaptureActivity.kt",
+      "android/app/src/main/java/com/chileisha/diet/ui/theme/LiquidGlassTheme.kt",
+      "android/app/src/main/java/com/chileisha/diet/util/ImageCompressor.kt",
+      "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt",
+      "android/app/src/test/java/com/chileisha/diet/GeminiParserTest.kt",
+      "android/app/src/test/java/com/chileisha/diet/HistoryMatcherTest.kt",
+      "android/app/src/test/java/com/chileisha/diet/PendingQueuePolicyTest.kt",
+      "android/app/src/test/java/com/chileisha/diet/RetryPolicyTest.kt"
+    ],
+    "public": [
+      "public/app.js",
+      "public/index.html",
+      "public/liquid-glass.js",
+      "public/sw.js"
+    ],
+    "tests": [
+      "tests/test_android_manifest_and_icon.py",
+      "tests/test_gas_contract.py",
+      "tests/ui-assertions.mjs",
+      "tests/verify-runner.mjs",
+      "tests/verify-ui.mjs"
+    ]
+  },
+  "nodes": {
+    "android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt": {
+      "lines": 38,
+      "group": "android",
+      "symbols": [
+        "ChileishaApp",
+        "onCreate"
+      ],
+      "imports": [
+        "android/app/src/main/java/com/chileisha/diet/data/HistoryCacheRepository.kt",
+        "android/app/src/main/java/com/chileisha/diet/data/PendingQueueRepository.kt",
+        "android/app/src/main/java/com/chileisha/diet/data/SettingsRepository.kt",
+        "android/app/src/main/java/com/chileisha/diet/service/NotificationHelper.kt"
+      ]
+    },
+    "android/app/src/main/java/com/chileisha/diet/data/HistoryCacheRepository.kt": {
+      "lines": 123,
+      "group": "android",
+      "symbols": [
+        "HistoryCacheRepository",
+        "HistoryMatcher",
+        "JsonElement",
+        "findExact",
+        "loadLocalCache",
+        "normalizeKey",
+        "parseRowsToRecentItems",
+        "refreshFromGas",
+        "suggest"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/chileisha/diet/data/KeystoreCrypto.kt": {
+      "lines": 61,
+      "group": "android",
+      "symbols": [
+        "KeystoreCrypto",
+        "decrypt",
+        "encrypt",
+        "getOrCreateKey"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/chileisha/diet/data/Models.kt": {
+      "lines": 185,
+      "group": "android",
+      "symbols": [
+        "AppSettings",
+        "DietItem",
+        "GasPostResponse",
+        "MealGroupResult",
+        "NutrientsSummary",
+        "PendingEntry",
+        "QueueRetentionPolicy",
+        "QuickPreset",
+        "TaiwanTime",
+        "defaultMealNow",
+        "defaultQuickPresets",
+        "prune",
+        "todayDate"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/chileisha/diet/data/PendingQueueRepository.kt": {
+      "lines": 138,
+      "group": "android",
+      "symbols": [
+        "PendingQueueRepository",
+        "enqueue",
+        "getById",
+        "loadFromDisk",
+        "markCompleted",
+        "pruneWithCleanup",
+        "readFromDisk",
+        "remove",
+        "updateForResend",
+        "updateStatus",
+        "writeToDisk"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/chileisha/diet/data/SettingsRepository.kt": {
+      "lines": 80,
+      "group": "android",
+      "symbols": [
+        "Keys",
+        "SettingsRepository",
+        "getCurrentSettings",
+        "saveSettings"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/chileisha/diet/network/GasClient.kt": {
+      "lines": 158,
+      "group": "android",
+      "symbols": [
+        "GasClient",
+        "GasGroupUpload",
+        "deleteMeal",
+        "ping",
+        "postMeal"
+      ],
+      "imports": [
+        "android/app/src/main/java/com/chileisha/diet/data/Models.kt"
+      ]
+    },
+    "android/app/src/main/java/com/chileisha/diet/network/GeminiClient.kt": {
+      "lines": 277,
+      "group": "android",
+      "symbols": [
+        "GeminiAnalysisPayload",
+        "GeminiClient",
+        "GeminiParser",
+        "JsonObject",
+        "analyzeMeal",
+        "buildMealPrompt",
+        "buildRequestJson",
+        "extractApiError",
+        "extractCandidateText",
+        "parseAnalysisResponse",
+        "testConnection"
+      ],
+      "imports": [
+        "android/app/src/main/java/com/chileisha/diet/data/Models.kt"
+      ]
+    },
+    "android/app/src/main/java/com/chileisha/diet/service/BootCompletedReceiver.kt": {
+      "lines": 28,
+      "group": "android",
+      "symbols": [
+        "BootCompletedReceiver",
+        "onReceive"
+      ],
+      "imports": [
+        "android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt"
+      ]
+    },
+    "android/app/src/main/java/com/chileisha/diet/service/NotificationHelper.kt": {
+      "lines": 134,
+      "group": "android",
+      "symbols": [
+        "NotificationHelper",
+        "buildProgressNotification",
+        "ensureChannels",
+        "hasNotificationPermission",
+        "notifyResult",
+        "setOngoingCaptureNotification"
+      ],
+      "imports": [
+        "android/app/src/main/java/com/chileisha/diet/ui/MainActivity.kt",
+        "android/app/src/main/java/com/chileisha/diet/ui/QuickCaptureActivity.kt"
+      ]
+    },
+    "android/app/src/main/java/com/chileisha/diet/service/QuickCaptureTileService.kt": {
+      "lines": 41,
+      "group": "android",
+      "symbols": [
+        "QuickCaptureTileService",
+        "onClick",
+        "onStartListening"
+      ],
+      "imports": [
+        "android/app/src/main/java/com/chileisha/diet/ui/QuickCaptureActivity.kt"
+      ]
+    },
+    "android/app/src/main/java/com/chileisha/diet/ui/MainActivity.kt": {
+      "lines": 873,
+      "group": "android",
+      "symbols": [
+        "DashboardTab",
+        "EditEntryDialog",
+        "LocalPathThumbnail",
+        "MainActivity",
+        "MainScreen",
+        "SettingsTab",
+        "onCreate"
+      ],
+      "imports": [
+        "android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt",
+        "android/app/src/main/java/com/chileisha/diet/data/Models.kt",
+        "android/app/src/main/java/com/chileisha/diet/network/GasClient.kt",
+        "android/app/src/main/java/com/chileisha/diet/network/GeminiClient.kt",
+        "android/app/src/main/java/com/chileisha/diet/service/NotificationHelper.kt",
+        "android/app/src/main/java/com/chileisha/diet/service/QuickCaptureTileService.kt",
+        "android/app/src/main/java/com/chileisha/diet/ui/theme/LiquidGlassTheme.kt",
+        "android/app/src/main/java/com/chileisha/diet/util/ImageCompressor.kt",
+        "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt"
+      ]
+    },
+    "android/app/src/main/java/com/chileisha/diet/ui/QuickCaptureActivity.kt": {
+      "lines": 717,
+      "group": "android",
+      "symbols": [
+        "QuickCaptureActivity",
+        "QuickCaptureSheetScreen",
+        "UriThumbnail",
+        "closeWithAnimation",
+        "extractShareIntent",
+        "getParcelableUri",
+        "getParcelableUriList",
+        "onCreate",
+        "onNewIntent",
+        "submitManual",
+        "submitPreset"
+      ],
+      "imports": [
+        "android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt",
+        "android/app/src/main/java/com/chileisha/diet/data/HistoryCacheRepository.kt",
+        "android/app/src/main/java/com/chileisha/diet/data/Models.kt",
+        "android/app/src/main/java/com/chileisha/diet/ui/theme/LiquidGlassTheme.kt",
+        "android/app/src/main/java/com/chileisha/diet/util/ImageCompressor.kt",
+        "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt"
+      ]
+    },
+    "android/app/src/main/java/com/chileisha/diet/ui/theme/LiquidGlassTheme.kt": {
+      "lines": 265,
+      "group": "android",
+      "symbols": [
+        "ChileishaTheme",
+        "GlassCard",
+        "LiquidGlassBackground",
+        "LiquidGlassPalette",
+        "LiquidGlassRadii",
+        "Modifier"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/chileisha/diet/util/ImageCompressor.kt": {
+      "lines": 85,
+      "group": "android",
+      "symbols": [
+        "ImageCompressor",
+        "calculateInSampleSize",
+        "copyAndCompressToInternal",
+        "fileToBase64",
+        "rotateIfNeeded",
+        "scaleDownIfNeeded"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt": {
+      "lines": 262,
+      "group": "android",
+      "symbols": [
+        "MealUploadWorker",
+        "RetryClassifier",
+        "createForegroundInfo",
+        "doWork",
+        "enqueue",
+        "fmt",
+        "getForegroundInfo",
+        "resolveMealGroups",
+        "shouldRetry"
+      ],
+      "imports": [
+        "android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt",
+        "android/app/src/main/java/com/chileisha/diet/data/HistoryCacheRepository.kt",
+        "android/app/src/main/java/com/chileisha/diet/data/Models.kt",
+        "android/app/src/main/java/com/chileisha/diet/network/GasClient.kt",
+        "android/app/src/main/java/com/chileisha/diet/network/GeminiClient.kt",
+        "android/app/src/main/java/com/chileisha/diet/service/NotificationHelper.kt",
+        "android/app/src/main/java/com/chileisha/diet/util/ImageCompressor.kt"
+      ]
+    },
+    "android/app/src/test/java/com/chileisha/diet/GeminiParserTest.kt": {
+      "lines": 72,
+      "group": "android",
+      "symbols": [
+        "GeminiParserTest",
+        "buildMealPrompt_preventsDoubleCountingNutritionLabel",
+        "buildRequestJson_includesThinkingLevelWhenSpecified",
+        "buildRequestJson_omitsThinkingConfigWhenAuto",
+        "parseAnalysisResponse_ignoresThoughtPartsAndParsesGroups",
+        "parseAnalysisResponse_parsesPhotoIndexesForMergedGroup"
+      ],
+      "imports": [
+        "android/app/src/main/java/com/chileisha/diet/data/Models.kt",
+        "android/app/src/main/java/com/chileisha/diet/network/GeminiClient.kt"
+      ]
+    },
+    "android/app/src/test/java/com/chileisha/diet/HistoryMatcherTest.kt": {
+      "lines": 43,
+      "group": "android",
+      "symbols": [
+        "HistoryMatcherTest",
+        "findExact_matchesNameOrNamePlusAmountIgnoringSpaces",
+        "parseRows_keepsMostRecentDuplicate",
+        "suggest_matchesByPrefixAndContains"
+      ],
+      "imports": [
+        "android/app/src/main/java/com/chileisha/diet/data/HistoryCacheRepository.kt"
+      ]
+    },
+    "android/app/src/test/java/com/chileisha/diet/PendingQueuePolicyTest.kt": {
+      "lines": 25,
+      "group": "android",
+      "symbols": [
+        "PendingQueuePolicyTest",
+        "pruneExpiredCompleted_keeps24hCompletedAndAllFailed"
+      ],
+      "imports": [
+        "android/app/src/main/java/com/chileisha/diet/data/Models.kt"
+      ]
+    },
+    "android/app/src/test/java/com/chileisha/diet/RetryPolicyTest.kt": {
+      "lines": 24,
+      "group": "android",
+      "symbols": [
+        "RetryPolicyTest",
+        "configOrAuthErrors_failImmediatelyWithoutRetry",
+        "transientNetworkErrors_triggerAutoRetryUnderLimit"
+      ],
+      "imports": [
+        "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt"
+      ]
+    },
+    "build.py": {
+      "lines": 537,
+      "group": "(root)",
+      "symbols": [
+        "append_to_gsheet",
+        "export_latest_csv",
+        "format_meal_breakdown",
+        "get_daily_summary",
+        "get_projected_summary",
+        "get_taiwan_meal",
+        "get_taiwan_now",
+        "get_taiwan_today",
+        "main",
+        "num",
+        "process_photos",
+        "rebuild_data_json",
+        "run_cli",
+        "sync_drive_photos"
+      ],
+      "imports": []
+    },
+    "public/app.js": {
+      "lines": 732,
+      "group": "public",
+      "symbols": [
+        "$",
+        "applyLiveRows",
+        "cal",
+        "cleanup",
+        "closeViewer",
+        "esc",
+        "extractDishLabel",
+        "f",
+        "getTaiwanToday",
+        "goal",
+        "imgSrc",
+        "line",
+        "nm",
+        "openViewer",
+        "p2",
+        "parseRowDate",
+        "pd",
+        "performLiveSync",
+        "ph",
+        "photosOf",
+        "promptApiUrlModal",
+        "r1",
+        "renderProgress",
+        "renderT7",
+        "search",
+        "sumRows",
+        "t",
+        "toggleCard",
+        "tot",
+        "updateClearBtn"
+      ],
+      "imports": []
+    },
+    "public/index.html": {
+      "lines": 414,
+      "group": "public",
+      "symbols": [],
+      "imports": [
+        "public/app.js",
+        "public/liquid-glass.js"
+      ]
+    },
+    "public/liquid-glass.js": {
+      "lines": 319,
+      "group": "public",
+      "symbols": [
+        "add",
+        "alignRight",
+        "auto",
+        "bindAccordion",
+        "close",
+        "closeAllDropdowns",
+        "dropdown",
+        "init",
+        "lite",
+        "minW",
+        "onKeyDown",
+        "open",
+        "opt",
+        "positionPortal",
+        "refresh",
+        "render",
+        "syncState",
+        "toast",
+        "update"
+      ],
+      "imports": []
+    },
+    "public/sw.js": {
+      "lines": 39,
+      "group": "public",
+      "symbols": [],
+      "imports": []
+    },
+    "tests/test_android_manifest_and_icon.py": {
+      "lines": 46,
+      "group": "tests",
+      "symbols": [
+        "TestAndroidManifestAndIcon"
+      ],
+      "imports": []
+    },
+    "tests/test_gas_contract.py": {
+      "lines": 37,
+      "group": "tests",
+      "symbols": [
+        "TestGasContract"
+      ],
+      "imports": []
+    },
+    "tests/ui-assertions.mjs": {
+      "lines": 52,
+      "group": "tests",
+      "symbols": [],
+      "imports": []
+    },
+    "tests/verify-runner.mjs": {
+      "lines": 255,
+      "group": "tests",
+      "symbols": [
+        "assert",
+        "findChromeExecutable",
+        "runVerification",
+        "startStaticServer"
+      ],
+      "imports": []
+    },
+    "tests/verify-ui.mjs": {
+      "lines": 10,
+      "group": "tests",
+      "symbols": [],
+      "imports": [
+        "tests/verify-runner.mjs"
+      ]
+    }
+  },
+  "edges": [
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/data/HistoryCacheRepository.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/data/PendingQueueRepository.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/data/SettingsRepository.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/service/NotificationHelper.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/network/GasClient.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/data/Models.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/network/GeminiClient.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/data/Models.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/service/BootCompletedReceiver.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/service/NotificationHelper.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/ui/MainActivity.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/service/NotificationHelper.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/ui/QuickCaptureActivity.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/service/QuickCaptureTileService.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/ui/QuickCaptureActivity.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ui/MainActivity.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ui/MainActivity.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/data/Models.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ui/MainActivity.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/network/GasClient.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ui/MainActivity.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/network/GeminiClient.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ui/MainActivity.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/service/NotificationHelper.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ui/MainActivity.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/service/QuickCaptureTileService.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ui/MainActivity.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/ui/theme/LiquidGlassTheme.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ui/MainActivity.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/util/ImageCompressor.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ui/MainActivity.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ui/QuickCaptureActivity.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ui/QuickCaptureActivity.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/data/HistoryCacheRepository.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ui/QuickCaptureActivity.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/data/Models.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ui/QuickCaptureActivity.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/ui/theme/LiquidGlassTheme.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ui/QuickCaptureActivity.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/util/ImageCompressor.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/ui/QuickCaptureActivity.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/ChileishaApp.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/data/HistoryCacheRepository.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/data/Models.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/network/GasClient.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/network/GeminiClient.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/service/NotificationHelper.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/util/ImageCompressor.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/test/java/com/chileisha/diet/GeminiParserTest.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/data/Models.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/test/java/com/chileisha/diet/GeminiParserTest.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/network/GeminiClient.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/test/java/com/chileisha/diet/HistoryMatcherTest.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/data/HistoryCacheRepository.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/test/java/com/chileisha/diet/PendingQueuePolicyTest.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/data/Models.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "android/app/src/test/java/com/chileisha/diet/RetryPolicyTest.kt",
+      "to": "android/app/src/main/java/com/chileisha/diet/worker/MealUploadWorker.kt",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "public/index.html",
+      "to": "public/app.js",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "public/index.html",
+      "to": "public/liquid-glass.js",
+      "type": "EXTRACTED"
+    },
+    {
+      "from": "tests/verify-ui.mjs",
+      "to": "tests/verify-runner.mjs",
+      "type": "EXTRACTED"
+    }
+  ]
+}
