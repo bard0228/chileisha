@@ -80,7 +80,8 @@ class PendingQueueRepository(private val context: Context) {
         id: String,
         writtenItemNames: List<String>,
         uploadedPhotoIds: List<String>,
-        summaryText: String
+        summaryText: String,
+        analyzedGroups: List<MealGroupResult> = emptyList()
     ) = withContext(Dispatchers.IO) {
         mutex.withLock {
             val now = System.currentTimeMillis()
@@ -93,6 +94,7 @@ class PendingQueueRepository(private val context: Context) {
                         writtenItemNames = writtenItemNames,
                         uploadedPhotoIds = uploadedPhotoIds,
                         summaryText = summaryText,
+                        analyzedGroups = analyzedGroups,
                         replacePreviousOnResend = false
                     )
                 } else it

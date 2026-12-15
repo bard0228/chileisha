@@ -49,6 +49,7 @@ data class PendingEntry(
     val writtenItemNames: List<String> = emptyList(),
     val uploadedPhotoIds: List<String> = emptyList(),
     val summaryText: String? = null,
+    val analyzedGroups: List<MealGroupResult> = emptyList(),
     val replacePreviousOnResend: Boolean = false
 ) {
     companion object {

@@ -71,7 +71,7 @@ ${if (userText.isNotBlank()) "使用者文字描述：$userText" else "（無額
       "items": [
         {
           "name": "單一食材名稱",
-          "amount": "估算份量（例如 150g 或 1份）",
+          "amount": "估算重量（一律以克數 g 或毫升 ml 表示，例如 90g、100g、250ml，嚴禁省略或只寫 1份）",
           "kcal": 數字,
           "carb": 數字,
           "protein": 數字,

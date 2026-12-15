@@ -110,7 +110,8 @@ class MealUploadWorker(
                 id = entryId,
                 writtenItemNames = postResult.writtenItemNames,
                 uploadedPhotoIds = postResult.uploadedPhotoIds,
-                summaryText = summaryTitle
+                summaryText = summaryTitle,
+                analyzedGroups = groups.map { com.chileisha.diet.data.MealGroupResult(name = it.name, items = it.items) }
             )
             app.historyRepo.refreshFromGas(settings.gasUrl)
 

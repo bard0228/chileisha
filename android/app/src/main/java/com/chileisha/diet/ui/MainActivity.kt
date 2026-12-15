@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -422,6 +423,9 @@ private fun DashboardTab(app: ChileishaApp, pendingEntries: List<PendingEntry>) 
                         if (entry.textInput.isNotBlank()) {
                             Text(entry.textInput, style = MaterialTheme.typography.bodyMedium, color = p.textPrimary)
                         }
+                        if (entry.analyzedGroups.isNotEmpty()) {
+                            AnalyzedBreakdownSection(groups = entry.analyzedGroups)
+                        }
                         if (entry.photoPaths.isNotEmpty()) {
                             Text("圖片 ${entry.photoPaths.size}", style = MaterialTheme.typography.labelSmall, color = p.textSecondary)
                         }
@@ -537,7 +541,18 @@ private fun EditEntryDialog(
         onDismissRequest = onDismiss,
         title = { Text("編輯 ${entry.date} ${entry.meal}") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (entry.analyzedGroups.isNotEmpty()) {
+                    Text(
+                        text = "上次分析明細（對照微調用）",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = p.textSecondary
+                    )
+                    AnalyzedBreakdownSection(groups = entry.analyzedGroups, maxHeightDp = 200)
+                }
                 OutlinedTextField(
                     value = editText,
                     onValueChange = { editText = it },
@@ -588,6 +603,66 @@ private fun EditEntryDialog(
             }
         }
     )
+}
+
+@Composable
+private fun AnalyzedBreakdownSection(
+    groups: List<com.chileisha.diet.data.MealGroupResult>,
+    maxHeightDp: Int? = null
+) {
+    val p = LocalLiquidGlassPalette.current
+    val scrollState = rememberScrollState()
+    val baseMod = Modifier
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(10.dp))
+        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+    val containerMod = if (maxHeightDp != null) {
+        baseMod
+            .heightIn(max = maxHeightDp.dp)
+            .verticalScroll(scrollState)
+            .padding(horizontal = 10.dp, vertical = 8.dp)
+    } else {
+        baseMod.padding(horizontal = 10.dp, vertical = 8.dp)
+    }
+
+    Column(
+        modifier = containerMod,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        groups.forEachIndexed { gIdx, g ->
+            if (groups.size > 1) {
+                Text(
+                    text = g.name.ifBlank { "餐點 ${gIdx + 1}" },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = p.primarySlate,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            g.items.forEach { item ->
+                val amtText = item.amount.trim()
+                val titleText = if (amtText.isNotEmpty()) "${item.name}  $amtText" else item.name
+                val macroText = "${fmtMacro(item.kcal)}kcal · 碳${fmtMacro(item.carb)}g 蛋${fmtMacro(item.protein)}g 脂${fmtMacro(item.fat)}g 鈉${fmtMacro(item.sodium)}mg"
+                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text(
+                        text = titleText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = p.textPrimary,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = macroText,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = p.textSecondary
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun fmtMacro(v: Double): String {
+    val r = kotlin.math.round(v * 10.0) / 10.0
+    return if (kotlin.math.abs(r - r.toLong()) < 0.05) r.toLong().toString() else r.toString()
 }
 
 @Composable

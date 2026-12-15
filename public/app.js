@@ -224,8 +224,17 @@
   const line = (r) =>
     `<div class="nl"><span class="n-kcal">${f(r[4])}kcal</span><span class="n-carb">碳${r[5]}g</span><span class="n-protein">蛋${r[6]}g</span><span class="n-fat">脂${r[7]}g</span><span class="n-sodium">鈉${f(r[8])}mg</span></div>`;
 
-  const nm = (r) =>
-    `<div class="nm"><span class="food-name">${esc(r[2])}</span>${r[3] ? '<span class="food-grams muted">' + r[3] + 'g</span>' : ''}</div>`;
+  const fmtAmount = (v) => {
+    if (v === null || v === undefined || v === '' || v === 0 || v === '0') return '';
+    const s = String(v).trim();
+    if (!s || s === '0') return '';
+    return /^\d+(\.\d+)?$/.test(s) ? `${s}g` : s;
+  };
+
+  const nm = (r) => {
+    const amt = fmtAmount(r[3]);
+    return `<div class="nm"><span class="food-name">${esc(r[2])}</span>${amt ? '<span class="food-grams muted">' + esc(amt) + '</span>' : ''}</div>`;
+  };
 
   const imgSrc = (k) =>
     /^[\w-]{20,}$/.test(k) ? `https://lh3.googleusercontent.com/d/${encodeURIComponent(k)}=w800` : `/thumbs/${encodeURIComponent(k)}`;
@@ -274,9 +283,10 @@
       const targetMeals = mealFilter === 'ALL' ? MEALS : [mealFilter];
       const extractDishLabel = (photoName, fallbackIdx) => {
         if (!photoName) return `餐點 ${fallbackIdx}`;
+        if (/^[\w-]{20,}$/.test(photoName)) return `餐點 ${fallbackIdx}`;
         const base = photoName.replace(/\.(jpg|jpeg|png|webp)$/i, '');
         const parts = base.split('_');
-        if (parts.length >= 3 && parts.slice(2).join('_').trim()) {
+        if (parts.length >= 3 && /^\d{4}-\d{2}-\d{2}$/.test(parts[0]) && parts.slice(2).join('_').trim()) {
           const desc = parts.slice(2).join('_').trim();
           if (!/^\d+$/.test(desc)) return desc;
         }
@@ -632,7 +642,8 @@
           photoUpd++;
         }
       } else {
-        const newRow = [d, m, fName, +lr[3] || 0, +lr[4] || 0, +lr[5] || 0, +lr[6] || 0, +lr[7] || 0, +lr[8] || 0, livePh];
+        const rawAmt = lr[3] == null ? '' : String(lr[3]).trim();
+        const newRow = [d, m, fName, rawAmt, +lr[4] || 0, +lr[5] || 0, +lr[6] || 0, +lr[7] || 0, +lr[8] || 0, livePh];
         R.push(newRow);
         addedCount++;
         const t = (DAY[d] ??= { kcal: 0, carb: 0, protein: 0, fat: 0, sodium: 0 });
