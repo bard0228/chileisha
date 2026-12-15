@@ -32,7 +32,6 @@
             android:exported="true"
             android:excludeFromRecents="true"
             android:launchMode="singleInstance"
-            android:noHistory="true"
             android:taskAffinity="com.chileisha.diet.quickcapture"
             android:theme="@style/Theme.Chileisha.Translucent"
             android:windowSoftInputMode="adjustResize">
@@ -52,6 +51,16 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <service
             android:name=".service.QuickCaptureTileService"

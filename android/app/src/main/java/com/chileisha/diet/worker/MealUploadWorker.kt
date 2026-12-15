@@ -133,7 +133,7 @@ class MealUploadWorker(
                 idSeed = entryId.hashCode(),
                 title = "已入帳：${groups.joinToString("、") { it.name }}",
                 body = summaryBody,
-                openMainOnTap = false
+                openMainOnTap = true
             )
             Result.success()
         } catch (e: Exception) {
@@ -228,10 +228,18 @@ class MealUploadWorker(
                 idx == analyzed.lastIndex && idx < photoBase64List.size -> photoBase64List.subList(idx, photoBase64List.size)
                 else -> emptyList()
             }
+            val taggedItems = g.items.mapIndexed { itemIdx, item ->
+                val cleanName = g.name.trim()
+                val isMeaningful = cleanName.isNotEmpty() && !Regex("^餐點\\s*\\d*$").matches(cleanName)
+                if (itemIdx == 0 && isMeaningful && !item.note.startsWith("[")) {
+                    val newNote = if (item.note.isBlank()) "[$cleanName]" else "[$cleanName] ${item.note}"
+                    item.copy(note = newNote)
+                } else item
+            }
             GasGroupUpload(
                 name = g.name,
                 photoBase64List = groupPhotos,
-                items = g.items
+                items = taggedItems
             )
         }
     }

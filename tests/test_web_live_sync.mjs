@@ -53,4 +53,22 @@ assert(htmlStrG.includes('>100g<') && !htmlStrG.includes('100gg'), `Expected 100
 const htmlStrPortion = sandbox.nm(['2026-12-15', '午餐', '烤魚', '1份', 220, 0, 30, 10, 300, []]);
 assert(htmlStrPortion.includes('>1份<') && !htmlStrPortion.includes('1份g'), `Expected 1份 in "${htmlStrPortion}"`);
 
+// 4. resolveGroupLabel must show dish name from [自製便當] note tag or 1-2 item names, and 餐點 X only when complex
+const resolveMatch = appJs.match(/const resolveGroupLabel = \([\s\S]*?\n      \};/);
+assert(resolveMatch, 'resolveGroupLabel not found in public/app.js');
+const resolveGroupLabel = vm.runInNewContext(
+  `(${resolveMatch[0].replace(/^const resolveGroupLabel = /, '').replace(/;$/, '')})`,
+  { extractDishLabel }
+);
+const mockRows = [
+  ['2026-12-15', '午餐', '乾煎鮭魚排', '90g', 185, 0, 18.5, 12, 75, ['1abc_def_CjZDBj'], '[自製便當]'],
+  ['2026-12-15', '午餐', '蝦仁炒飯', '300g', 520, 68, 22, 18, 850, ['1abc_def_123456'], ''],
+  ['2026-12-15', '午餐', '烤魚', '100g', 220, 0, 30, 10, 300, ['1abc_def_654321'], ''],
+  ['2026-12-15', '午餐', '炸小魚', '60g', 160, 5, 10, 10, 200, [], ''],
+  ['2026-12-15', '午餐', '小菜A', '50g', 50, 5, 2, 2, 100, [], ''],
+];
+assert.equal(resolveGroupLabel(mockRows, [0], 1), '自製便當', 'Should extract dish name from [自製便當] note');
+assert.equal(resolveGroupLabel(mockRows, [1], 2), '蝦仁炒飯', 'Single-item group should show food name instead of 餐點 2');
+assert.equal(resolveGroupLabel(mockRows, [2, 3, 4], 3), '餐點 3', 'Complex 3+ item group without label should fallback to 餐點 3');
+
 console.log('PASS: test_web_live_sync.mjs');

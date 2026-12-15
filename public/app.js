@@ -292,6 +292,27 @@
         }
         return `餐點 ${fallbackIdx}`;
       };
+      const resolveGroupLabel = (rows, indices, fallbackIdx) => {
+        const firstRow = rows[indices[0]];
+        const rowImgs = (firstRow && firstRow[9]) || [];
+        if (rowImgs.length) {
+          const fromPhoto = extractDishLabel(rowImgs[0], fallbackIdx);
+          if (fromPhoto !== `餐點 ${fallbackIdx}`) return fromPhoto;
+        }
+        const note = String((firstRow && firstRow[10]) || '').trim();
+        const tagMatch = note.match(/^\[([^\]]+)\]/);
+        if (tagMatch && tagMatch[1].trim() && !/^餐點\s*\d*$/.test(tagMatch[1].trim())) {
+          return tagMatch[1].trim();
+        }
+        if (indices.length === 1 && firstRow && firstRow[2]) {
+          return String(firstRow[2]).trim();
+        }
+        if (indices.length === 2) {
+          const names = indices.map((i) => String((rows[i] && rows[i][2]) || '').trim()).filter(Boolean);
+          if (names.length === 2) return names.join('、');
+        }
+        return `餐點 ${fallbackIdx}`;
+      };
       const sumRows = (indices) => {
         const S = [0, 0, 0, 0, 0, 0, 0, 0, 0];
         indices.forEach((i) => {
@@ -314,12 +335,15 @@
             const rowImgs = R[i][9] || [];
             if (rowImgs.length > 0 || groups.length === 0) {
               groups.push({
-                label: rowImgs.length ? extractDishLabel(rowImgs[0], groups.length + 1) : '',
+                label: '',
                 indices: [i],
               });
             } else {
               groups[groups.length - 1].indices.push(i);
             }
+          });
+          groups.forEach((g, idx) => {
+            g.label = resolveGroupLabel(R, g.indices, idx + 1);
           });
 
           const hasMultiGroups = groups.length > 1;
@@ -643,7 +667,8 @@
         }
       } else {
         const rawAmt = lr[3] == null ? '' : String(lr[3]).trim();
-        const newRow = [d, m, fName, rawAmt, +lr[4] || 0, +lr[5] || 0, +lr[6] || 0, +lr[7] || 0, +lr[8] || 0, livePh];
+        const rawNote = lr[9] == null ? '' : String(lr[9]).trim();
+        const newRow = [d, m, fName, rawAmt, +lr[4] || 0, +lr[5] || 0, +lr[6] || 0, +lr[7] || 0, +lr[8] || 0, livePh, rawNote];
         R.push(newRow);
         addedCount++;
         const t = (DAY[d] ??= { kcal: 0, carb: 0, protein: 0, fat: 0, sodium: 0 });

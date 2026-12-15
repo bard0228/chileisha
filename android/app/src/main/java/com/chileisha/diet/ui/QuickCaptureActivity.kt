@@ -53,7 +53,10 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Settings
+import androidx.core.content.FileProvider
+import java.io.File
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -219,8 +222,21 @@ fun QuickCaptureSheetScreen(
     val enterEasing = remember { CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f) }
     val exitEasing = remember { CubicBezierEasing(0.4f, 0f, 1f, 1f) }
 
+    val tempCameraFiles = remember { mutableStateListOf<File>() }
+    var pendingCameraFile by remember { mutableStateOf<File?>(null) }
+    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+
+    fun cleanupTempCameraFiles() {
+        tempCameraFiles.forEach { f -> runCatching { f.delete() } }
+        tempCameraFiles.clear()
+        pendingCameraFile?.let { runCatching { it.delete() } }
+        pendingCameraFile = null
+        pendingCameraUri = null
+    }
+
     fun closeWithAnimation() {
         scope.launch {
+            cleanupTempCameraFiles()
             sheetVisible = false
             delay(170)
             onDismiss()
@@ -241,6 +257,38 @@ fun QuickCaptureSheetScreen(
         contract = ActivityResultContracts.PickMultipleVisualMedia(maxItems = 5)
     ) { uris ->
         uris.forEach { u -> if (!photoUris.contains(u)) photoUris.add(u) }
+    }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        val uri = pendingCameraUri
+        val file = pendingCameraFile
+        pendingCameraUri = null
+        pendingCameraFile = null
+        if (success && uri != null && file != null) {
+            tempCameraFiles.add(file)
+            if (!photoUris.contains(uri)) photoUris.add(uri)
+        } else {
+            file?.let { runCatching { it.delete() } }
+        }
+    }
+
+    fun launchCamera() {
+        runCatching {
+            val dir = File(context.cacheDir, "camera_temp").apply { mkdirs() }
+            val tempFile = File.createTempFile("cam_", ".jpg", dir)
+            val uri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                tempFile
+            )
+            pendingCameraFile = tempFile
+            pendingCameraUri = uri
+            cameraLauncher.launch(uri)
+        }.onFailure { err ->
+            Toast.makeText(context, "無法啟動相機：${err.message ?: "未知錯誤"}", Toast.LENGTH_SHORT).show()
+        }
     }
 
     val suggestions = remember(textInput, historyItems, selectedHistoryItem) {
@@ -602,13 +650,27 @@ fun QuickCaptureSheetScreen(
                             modifier = Modifier
                                 .height(48.dp)
                                 .dropletPress(),
+                            contentPadding = PaddingValues(horizontal = 12.dp),
+                            onClick = { launchCamera() },
+                            shape = RoundedCornerShape(LiquidGlassRadii.Control)
+                        ) {
+                            Icon(Icons.Default.PhotoCamera, contentDescription = "拍照", modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("拍照", style = MaterialTheme.typography.labelMedium)
+                        }
+
+                        OutlinedButton(
+                            modifier = Modifier
+                                .height(48.dp)
+                                .dropletPress(),
+                            contentPadding = PaddingValues(horizontal = 12.dp),
                             onClick = {
                                 mediaPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                             },
                             shape = RoundedCornerShape(LiquidGlassRadii.Control)
                         ) {
                             Icon(Icons.Default.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(Modifier.width(4.dp))
                             Text("圖片 (${photoUris.size})", style = MaterialTheme.typography.labelMedium)
                         }
 
