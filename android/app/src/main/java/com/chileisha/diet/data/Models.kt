@@ -103,6 +103,7 @@ data class AppSettings(
     val geminiApiKey: String = "",
     val modelName: String = DEFAULT_MODEL_NAME,
     val thinkingLevel: String = THINKING_AUTO,
+    val desiredThinkingLevel: String = thinkingLevel,
     val gasUrl: String = DEFAULT_GAS_URL,
     val gasSecret: String = "",
     val ongoingNotificationEnabled: Boolean = false,
@@ -116,12 +117,110 @@ data class AppSettings(
         const val STATS_URL = "https://chileisha-bard.web.app"
 
         const val THINKING_AUTO = "auto"
-        val THINKING_OPTIONS = listOf("auto", "minimal", "low", "medium", "high")
+        val THINKING_TIERS = ThinkingTierPolicy.THINKING_TIERS
+        val THINKING_OPTIONS = listOf(THINKING_AUTO) + THINKING_TIERS
 
         const val DEFAULT_CUSTOM_RULES = """1. 像牛當豬：我不吃牛肉，外觀疑似牛肉或絞肉一律判定為豬肉。
 2. 獨立分列與完整營養素：嚴禁合併一整份便當，必須逐項拆解（白飯/主菜/配菜各自克數），推估 kcal、碳水 g、蛋白質 g、脂肪 g、鈉 mg。
 3. 常用餐具比例尺：圓形透明玻璃碗（內徑直徑 15cm、高度 6cm），常用於午餐自備便當底層飯菜比例估算。
 4. 尊重補充備註（例如去皮、沒沾醬、飯吃一半）。"""
+    }
+}
+
+data class ThinkingTierClampResult(
+    val modelNormalized: String,
+    val desiredTier: String,
+    val effectiveTier: String,
+    val isKnownModel: Boolean,
+    val wasAdjusted: Boolean,
+    val message: String? = null
+)
+
+object ThinkingTierPolicy {
+    val THINKING_TIERS = listOf("minimal", "low", "medium", "high", "xhigh")
+
+    val MODEL_SUPPORTED_TIERS: List<Pair<String, List<String>>> = listOf(
+        "gemini-helium" to listOf("minimal", "low", "medium", "high", "xhigh"),
+        "gemini-3.8-flash" to listOf("low", "medium", "high"),
+        "gemini-4-hydrogen" to listOf("low", "medium", "high")
+    )
+
+    fun normalizeModel(raw: String): String = raw.trim().lowercase()
+
+    fun normalizeTier(raw: String): String = raw.trim().lowercase()
+
+    fun supportedTiersFor(modelName: String): List<String>? {
+        val norm = normalizeModel(modelName)
+        if (norm.isEmpty()) return null
+        return MODEL_SUPPORTED_TIERS.firstOrNull { (prefix, _) ->
+            norm.startsWith(prefix)
+        }?.second
+    }
+
+    fun pickNearestSupported(desiredTier: String, supportedTiers: List<String>): String? {
+        val desiredNorm = normalizeTier(desiredTier)
+        val desiredIdx = THINKING_TIERS.indexOf(desiredNorm)
+        if (desiredIdx < 0) return null
+
+        val supportedIndices = supportedTiers.mapNotNull { tier ->
+            val idx = THINKING_TIERS.indexOf(normalizeTier(tier))
+            if (idx >= 0) idx to THINKING_TIERS[idx] else null
+        }.sortedBy { it.first }
+
+        // On equal distance, lower index (downgrade) wins for conservative cost control.
+        return supportedIndices.minWithOrNull(
+            compareBy<Pair<Int, String>>(
+                { kotlin.math.abs(it.first - desiredIdx) },
+                { it.first }
+            )
+        )?.second
+    }
+
+    fun clamp(modelName: String, desiredTierRaw: String): ThinkingTierClampResult {
+        val modelNorm = normalizeModel(modelName)
+        val desiredNorm = normalizeTier(desiredTierRaw).ifBlank { AppSettings.THINKING_AUTO }
+        val supported = supportedTiersFor(modelNorm)
+
+        if (supported == null) {
+            return ThinkingTierClampResult(
+                modelNormalized = modelNorm,
+                desiredTier = desiredNorm,
+                effectiveTier = desiredNorm,
+                isKnownModel = false,
+                wasAdjusted = false,
+                message = if (modelNorm.isNotEmpty()) "未收錄此模型檔位表，將以伺服器驗證為準" else null
+            )
+        }
+
+        if (desiredNorm == AppSettings.THINKING_AUTO || desiredNorm in supported) {
+            return ThinkingTierClampResult(
+                modelNormalized = modelNorm,
+                desiredTier = desiredNorm,
+                effectiveTier = desiredNorm,
+                isKnownModel = true,
+                wasAdjusted = false,
+                message = null
+            )
+        }
+
+        val nearest = pickNearestSupported(desiredNorm, supported)
+            ?: return ThinkingTierClampResult(
+                modelNormalized = modelNorm,
+                desiredTier = desiredNorm,
+                effectiveTier = desiredNorm,
+                isKnownModel = true,
+                wasAdjusted = false,
+                message = "自訂思考檔位「$desiredNorm」未在預設清單內，將以伺服器驗證為準"
+            )
+
+        return ThinkingTierClampResult(
+            modelNormalized = modelNorm,
+            desiredTier = desiredNorm,
+            effectiveTier = nearest,
+            isKnownModel = true,
+            wasAdjusted = true,
+            message = "$modelNorm 不支援 $desiredNorm，已自動調整為 $nearest"
+        )
     }
 }
 

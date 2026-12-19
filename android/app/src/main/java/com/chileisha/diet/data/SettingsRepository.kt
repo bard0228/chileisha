@@ -22,6 +22,7 @@ class SettingsRepository(private val context: Context) {
     private object Keys {
         val MODEL_NAME = stringPreferencesKey("model_name")
         val THINKING_LEVEL = stringPreferencesKey("thinking_level")
+        val DESIRED_THINKING_LEVEL = stringPreferencesKey("desired_thinking_level")
         val GAS_URL = stringPreferencesKey("gas_url")
         val ONGOING_NOTIFICATION = booleanPreferencesKey("ongoing_notification")
         val CUSTOM_RULES = stringPreferencesKey("custom_rules")
@@ -35,12 +36,21 @@ class SettingsRepository(private val context: Context) {
             runCatching { json.decodeFromString<List<QuickPreset>>(raw) }.getOrNull()
         } ?: defaultQuickPresets()
 
+        val storedThinking = prefs[Keys.THINKING_LEVEL]
+            ?.let { ThinkingTierPolicy.normalizeTier(it) }
+            ?.ifBlank { AppSettings.THINKING_AUTO }
+            ?: AppSettings.THINKING_AUTO
+        val storedDesired = prefs[Keys.DESIRED_THINKING_LEVEL]
+            ?.let { ThinkingTierPolicy.normalizeTier(it) }
+            ?.ifBlank { storedThinking }
+            ?: storedThinking
+
         AppSettings(
             geminiApiKey = KeystoreCrypto.decrypt(secretPrefs.getString(Keys.SECRET_KEY_PREF, "") ?: ""),
             modelName = prefs[Keys.MODEL_NAME]?.ifBlank { AppSettings.DEFAULT_MODEL_NAME }
                 ?: AppSettings.DEFAULT_MODEL_NAME,
-            thinkingLevel = prefs[Keys.THINKING_LEVEL]?.ifBlank { AppSettings.THINKING_AUTO }
-                ?: AppSettings.THINKING_AUTO,
+            thinkingLevel = storedThinking,
+            desiredThinkingLevel = storedDesired,
             gasUrl = prefs[Keys.GAS_URL]?.ifBlank { AppSettings.DEFAULT_GAS_URL }
                 ?: AppSettings.DEFAULT_GAS_URL,
             gasSecret = KeystoreCrypto.decrypt(secretPrefs.getString(Keys.SECRET_GAS_PREF, "") ?: ""),
@@ -61,16 +71,23 @@ class SettingsRepository(private val context: Context) {
         gasSecret: String,
         ongoingNotificationEnabled: Boolean,
         customRules: String,
-        quickPresets: List<QuickPreset>
+        quickPresets: List<QuickPreset>,
+        desiredThinkingLevel: String = thinkingLevel
     ) {
         secretPrefs.edit()
             .putString(Keys.SECRET_KEY_PREF, KeystoreCrypto.encrypt(geminiApiKey.trim()))
             .putString(Keys.SECRET_GAS_PREF, KeystoreCrypto.encrypt(gasSecret.trim()))
             .apply()
 
+        val normalizedDesired = ThinkingTierPolicy.normalizeTier(desiredThinkingLevel)
+            .ifBlank { AppSettings.THINKING_AUTO }
+        val normalizedEffective = ThinkingTierPolicy.normalizeTier(thinkingLevel)
+            .ifBlank { AppSettings.THINKING_AUTO }
+
         context.settingsDataStore.edit { prefs ->
             prefs[Keys.MODEL_NAME] = modelName.trim().ifBlank { AppSettings.DEFAULT_MODEL_NAME }
-            prefs[Keys.THINKING_LEVEL] = thinkingLevel.trim().ifBlank { AppSettings.THINKING_AUTO }
+            prefs[Keys.THINKING_LEVEL] = normalizedEffective
+            prefs[Keys.DESIRED_THINKING_LEVEL] = normalizedDesired
             prefs[Keys.GAS_URL] = gasUrl.trim().ifBlank { AppSettings.DEFAULT_GAS_URL }
             prefs[Keys.ONGOING_NOTIFICATION] = ongoingNotificationEnabled
             prefs[Keys.CUSTOM_RULES] = customRules.trim().ifBlank { AppSettings.DEFAULT_CUSTOM_RULES }

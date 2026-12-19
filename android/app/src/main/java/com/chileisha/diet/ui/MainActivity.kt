@@ -54,6 +54,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -90,17 +92,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.chileisha.diet.ChileishaApp
 import com.chileisha.diet.R
 import com.chileisha.diet.data.AppSettings
 import com.chileisha.diet.data.PendingEntry
+import com.chileisha.diet.data.ThinkingTierPolicy
 import com.chileisha.diet.network.GasClient
 import com.chileisha.diet.network.GeminiClient
 import com.chileisha.diet.service.NotificationHelper
@@ -710,13 +717,29 @@ private fun LocalPathThumbnail(path: String, onRemove: () -> Unit) {
 private fun SettingsTab(app: ChileishaApp) {
     val p = LocalLiquidGlassPalette.current
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val settings by app.settingsRepo.settingsFlow.collectAsState(initial = AppSettings())
 
     var apiKey by remember(settings.geminiApiKey) { mutableStateOf(settings.geminiApiKey) }
     var showApiKey by remember { mutableStateOf(false) }
     var modelName by remember(settings.modelName) { mutableStateOf(settings.modelName) }
-    var thinkingLevel by remember(settings.thinkingLevel) { mutableStateOf(settings.thinkingLevel) }
+    var desiredThinkingLevel by remember(settings.desiredThinkingLevel) {
+        mutableStateOf(ThinkingTierPolicy.normalizeTier(settings.desiredThinkingLevel).ifBlank { AppSettings.THINKING_AUTO })
+    }
+    var thinkingInput by remember(settings.desiredThinkingLevel) {
+        mutableStateOf(desiredThinkingLevel)
+    }
+    var clampResult by remember(settings.modelName, settings.desiredThinkingLevel) {
+        mutableStateOf(ThinkingTierPolicy.clamp(settings.modelName, desiredThinkingLevel))
+    }
+    var thinkingLevel by remember(settings.modelName, settings.desiredThinkingLevel) {
+        mutableStateOf(clampResult.effectiveTier)
+    }
+    var modelFieldHadFocus by remember { mutableStateOf(false) }
+    var thinkingFieldHadFocus by remember { mutableStateOf(false) }
+    var forceDesiredOverride by remember { mutableStateOf(false) }
+
     var gasUrl by remember(settings.gasUrl) { mutableStateOf(settings.gasUrl) }
     var gasSecret by remember(settings.gasSecret) { mutableStateOf(settings.gasSecret) }
     var showSecret by remember { mutableStateOf(false) }
@@ -728,6 +751,21 @@ private fun SettingsTab(app: ChileishaApp) {
 
     val geminiClient = remember { GeminiClient() }
     val gasClient = remember { GasClient() }
+
+    fun applyClamp(currentModel: String = modelName, targetDesired: String = desiredThinkingLevel) {
+        val normDesired = ThinkingTierPolicy.normalizeTier(targetDesired).ifBlank { AppSettings.THINKING_AUTO }
+        desiredThinkingLevel = normDesired
+        thinkingInput = normDesired
+        val res = ThinkingTierPolicy.clamp(currentModel, normDesired)
+        clampResult = res
+        thinkingLevel = res.effectiveTier
+        forceDesiredOverride = false
+    }
+
+    fun commitThinkingInput() {
+        val norm = ThinkingTierPolicy.normalizeTier(thinkingInput).ifBlank { AppSettings.THINKING_AUTO }
+        applyClamp(modelName, norm)
+    }
 
     Column(
         modifier = Modifier
@@ -765,9 +803,25 @@ private fun SettingsTab(app: ChileishaApp) {
                     value = modelName,
                     onValueChange = { modelName = it },
                     label = { Text("模型名稱") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { state ->
+                            if (state.isFocused) {
+                                modelFieldHadFocus = true
+                            } else if (modelFieldHadFocus) {
+                                modelFieldHadFocus = false
+                                applyClamp(modelName, desiredThinkingLevel)
+                            }
+                        },
                     shape = RoundedCornerShape(LiquidGlassRadii.Control),
-                    singleLine = true
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            applyClamp(modelName, desiredThinkingLevel)
+                            focusManager.clearFocus()
+                        }
+                    )
                 )
 
                 Text(
@@ -775,6 +829,32 @@ private fun SettingsTab(app: ChileishaApp) {
                     style = MaterialTheme.typography.labelMedium,
                     color = p.textSecondary
                 )
+
+                OutlinedTextField(
+                    value = thinkingInput,
+                    onValueChange = { thinkingInput = it },
+                    label = { Text("思考程度（auto / minimal / low / medium / high / xhigh）") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { state ->
+                            if (state.isFocused) {
+                                thinkingFieldHadFocus = true
+                            } else if (thinkingFieldHadFocus) {
+                                thinkingFieldHadFocus = false
+                                commitThinkingInput()
+                            }
+                        },
+                    shape = RoundedCornerShape(LiquidGlassRadii.Control),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            commitThinkingInput()
+                            focusManager.clearFocus()
+                        }
+                    )
+                )
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -786,7 +866,7 @@ private fun SettingsTab(app: ChileishaApp) {
                         FilterChip(
                             modifier = Modifier.dropletPress(),
                             selected = thinkingLevel == opt,
-                            onClick = { thinkingLevel = opt },
+                            onClick = { applyClamp(modelName, opt) },
                             shape = RoundedCornerShape(LiquidGlassRadii.Pill),
                             label = { Text(label, style = MaterialTheme.typography.labelMedium) },
                             colors = FilterChipDefaults.filterChipColors(
@@ -797,13 +877,56 @@ private fun SettingsTab(app: ChileishaApp) {
                     }
                 }
 
+                clampResult.message?.let { hint ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = hint,
+                            color = if (clampResult.wasAdjusted) p.dustyRose else p.textSecondary,
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (clampResult.wasAdjusted && !forceDesiredOverride) {
+                            TextButton(
+                                onClick = {
+                                    // Keep desiredTier visible; switching back to a supporting model re-applies automatically.
+                                    forceDesiredOverride = true
+                                    thinkingLevel = clampResult.desiredTier
+                                    clampResult = clampResult.copy(
+                                        effectiveTier = clampResult.desiredTier,
+                                        wasAdjusted = false,
+                                        message = "已恢復期望檔位 ${clampResult.desiredTier}（送出前仍會依模型檢核）"
+                                    )
+                                }
+                            ) {
+                                Text(
+                                    text = "恢復 ${clampResult.desiredTier}",
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                        }
+                    }
+                }
+
                 OutlinedButton(
                     onClick = {
                         if (isTesting) return@OutlinedButton
+                        val normInput = ThinkingTierPolicy.normalizeTier(thinkingInput)
+                            .ifBlank { AppSettings.THINKING_AUTO }
+                        applyClamp(modelName, normInput)
                         isTesting = true
                         testResult = Pair(true, "測試中...")
                         scope.launch {
-                            val res = geminiClient.testConnection(apiKey, modelName, thinkingLevel)
+                            val res = geminiClient.testConnection(
+                                apiKey = apiKey,
+                                modelName = modelName,
+                                thinkingLevel = desiredThinkingLevel
+                            )
                             isTesting = false
                             testResult = res.fold(
                                 onSuccess = { Pair(true, it) },
@@ -918,11 +1041,21 @@ private fun SettingsTab(app: ChileishaApp) {
 
         Button(
             onClick = {
+                val normInput = ThinkingTierPolicy.normalizeTier(thinkingInput)
+                    .ifBlank { AppSettings.THINKING_AUTO }
+                val res = ThinkingTierPolicy.clamp(modelName, normInput)
+                desiredThinkingLevel = res.desiredTier
+                thinkingInput = res.desiredTier
+                clampResult = res
+                thinkingLevel = res.effectiveTier
+                forceDesiredOverride = false
+
                 scope.launch {
                     app.settingsRepo.saveSettings(
                         geminiApiKey = apiKey,
                         modelName = modelName,
-                        thinkingLevel = thinkingLevel,
+                        thinkingLevel = res.effectiveTier,
+                        desiredThinkingLevel = res.desiredTier,
                         gasUrl = gasUrl,
                         gasSecret = gasSecret,
                         ongoingNotificationEnabled = ongoingNotif,

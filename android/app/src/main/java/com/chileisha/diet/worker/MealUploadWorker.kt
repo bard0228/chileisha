@@ -208,7 +208,7 @@ class MealUploadWorker(
         val analyzed = geminiClient.analyzeMeal(
             apiKey = settings.geminiApiKey,
             modelName = settings.modelName,
-            thinkingLevel = settings.thinkingLevel,
+            thinkingLevel = settings.desiredThinkingLevel,
             customRules = settings.customRules,
             meal = entry.meal,
             userText = entry.textInput,

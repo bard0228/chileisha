@@ -3,6 +3,7 @@ package com.chileisha.diet.network
 import com.chileisha.diet.data.AppSettings
 import com.chileisha.diet.data.DietItem
 import com.chileisha.diet.data.MealGroupResult
+import com.chileisha.diet.data.ThinkingTierPolicy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -114,9 +115,10 @@ ${if (userText.isNotBlank()) "使用者文字描述：$userText" else "（無額
             if (expectJson) {
                 put("responseMimeType", "application/json")
             }
-            if (thinkingLevel.isNotBlank() && thinkingLevel != AppSettings.THINKING_AUTO) {
+            val normalizedThinking = ThinkingTierPolicy.normalizeTier(thinkingLevel)
+            if (normalizedThinking.isNotBlank() && normalizedThinking != AppSettings.THINKING_AUTO) {
                 put("thinkingConfig", buildJsonObject {
-                    put("thinkingLevel", thinkingLevel)
+                    put("thinkingLevel", normalizedThinking)
                 })
             }
         }
@@ -206,10 +208,11 @@ class GeminiClient {
             require(apiKey.isNotBlank()) { "請先輸入 Gemini API Key" }
             require(modelName.isNotBlank()) { "請先輸入模型名稱" }
 
+            val clamped = ThinkingTierPolicy.clamp(modelName, thinkingLevel)
             val bodyJson = GeminiParser.buildRequestJson(
                 promptText = "Reply with OK only.",
                 imageBase64List = emptyList(),
-                thinkingLevel = thinkingLevel,
+                thinkingLevel = clamped.effectiveTier,
                 expectJson = false
             )
             val url =
@@ -225,7 +228,8 @@ class GeminiClient {
                     error("HTTP ${resp.code}：${extractApiError(respBody)}")
                 }
                 val text = GeminiParser.extractCandidateText(respBody)
-                "連線成功（模型 ${modelName.trim()} 回覆：$text）"
+                val suffix = if (clamped.wasAdjusted) "｜${clamped.message}" else ""
+                "連線成功（模型 ${modelName.trim()} 回覆：$text$suffix）"
             }
         }
     }
@@ -250,10 +254,11 @@ class GeminiClient {
                 photoCount = imageBase64List.size
             )
 
+            val clamped = ThinkingTierPolicy.clamp(modelName, thinkingLevel)
             val bodyJson = GeminiParser.buildRequestJson(
                 promptText = prompt,
                 imageBase64List = imageBase64List,
-                thinkingLevel = thinkingLevel,
+                thinkingLevel = clamped.effectiveTier,
                 expectJson = true
             )
             val url =
